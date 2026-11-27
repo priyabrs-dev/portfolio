@@ -1,0 +1,23 @@
+{% from "components/project_card.html" import project_card %}
+{% set base = url_for('tools.gallery') %}
+<div id="tool-browser" class="space-y-8">
+  {% if all_tags %}
+  <nav class="flex flex-wrap gap-2" aria-label="Filter by tag"
+       hx-target="#tool-browser" hx-swap="outerHTML" hx-push-url="true">
+    <a href="{{ base }}" hx-get="{{ base }}" class="{{ 'chip-active' if not active_tag else 'chip' }}">All</a>
+    {% for tag in all_tags %}
+    {% set href = base ~ '?tag=' ~ (tag | urlencode) %}
+    <a href="{{ href }}" hx-get="{{ href }}" class="{{ 'chip-active' if tag == active_tag else 'chip' }}"
+       {% if tag == active_tag %}aria-current="true"{% endif %}>{{ tag }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  {% if tools %}
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for tool in tools %}{{ project_card(tool, show_visibility=is_owner) }}{% endfor %}
+  </div>
+  {% else %}
+  <p class="card p-8 text-center text-muted">No tools match that filter yet.</p>
+  {% endif %}
+</div>

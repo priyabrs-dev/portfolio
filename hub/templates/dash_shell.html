@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{ dash.metas }}
+  <title>{{ tool.title }} · {{ site.name }}</title>
+  {{ dash.favicon }}
+  <meta name="theme-color" content="#0b0f17">
+  <link rel="stylesheet" href="{{ asset_url('dist/output.css') }}">
+  {{ dash.css }}
+</head>
+<body class="flex min-h-screen flex-col bg-bg font-sans text-fg antialiased">
+  {% set active = "tools" %}
+  {% include "components/navbar.html" %}
+  <main id="main" class="flex-1">{{ dash.app_entry }}</main>
+  <footer class="border-t border-border/60">
+    <div class="container-page py-6 text-sm text-muted">
+      <a href="{{ url_for('tools.gallery') }}" class="link">&larr; All tools</a>
+    </div>
+  </footer>
+  {{ dash.config }}
+  {{ dash.scripts }}
+  {{ dash.renderer }}
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Install: sudo cp deploy/systemd/finance-* /etc/systemd/system/ && sudo systemctl daemon-reload
+#          sudo systemctl enable --now finance-sync.timer finance-backup.timer
+[Unit]
+Description=Finance tool: sync HDFC alerts from Gmail
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+WorkingDirectory=/opt/portfolio
+ExecStart=/usr/bin/docker compose --profile jobs run --rm finance-sync
+TimeoutStartSec=15min

@@ -1,0 +1,12 @@
+[Unit]
+Description=Finance tool: encrypted nightly SQLite backup
+After=docker.service
+
+[Service]
+Type=oneshot
+# root: the plaintext copy is written by uid 10001 into a 0700 dir only root can read.
+User=root
+WorkingDirectory=/opt/portfolio
+# AGE_RECIPIENT is the PUBLIC key from `age-keygen` on your laptop (age1...).
+EnvironmentFile=/opt/portfolio/backup.env
+ExecStart=/opt/portfolio/deploy/finance-backup.sh

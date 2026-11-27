@@ -1,0 +1,36 @@
+Superseded: see README.md (Layout) for the actual project structure.
+
+Original planning tree below, kept for reference.
+
+portfolio/
+├── PROJECT_CONTEXT.md          # VS Code AI context file
+├── README.md                   # Project overview & run commands
+├── .gitignore                  # Ignores venv/, node_modules/, .env, __pycache__/
+├── package.json                # Tailwind CSS CLI build scripts
+│
+├── apps/                       # Sub-applications & Plotly Dash modules
+│   ├── __init__.py
+│   └── dash_analytics.py       # Dash app embedded into the Flask server
+│
+├── static/
+│   ├── css/
+│   │   └── input.css           # Tailwind source file (imports Space Grotesk & Inter)
+│   ├── dist/
+│   │   └── output.css          # Auto-compiled production CSS (served by Flask)
+│   ├── img/                    # Headshot, app screenshots, project thumbnails
+│   └── js/                     # Custom micro-scripts (if needed)
+│
+├── templates/                  # Jinja2 HTML Templates
+│   ├── base.html               # Shared layout: fonts, navbar, footer, scripts
+│   ├── index.html              # Main portfolio (Hero, About, Skills, Projects)
+│   ├── tools.html              # Dedicated gallery for all personal tools & apps
+│   └── components/             # Reusable template snippets
+│       ├── navbar.html         # Sticky translucent navigation
+│       ├── project_card.html   # Reusable card component for hosted apps
+│       └── footer.html         # Minimal social footer
+│
+├── venv/                       # Local Python virtual environment
+├── app.py                      # Core Flask application & Dash mount logic
+├── requirements.txt            # Python dependencies (Flask, Dash, Gunicorn, etc.)
+├── Dockerfile                  # Production container definition
+└── docker-compose.yml          # Multi-container orchestration (App + Reverse Proxy)

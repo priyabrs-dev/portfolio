@@ -1,0 +1,35 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	# Static files are served by WhiteNoise inside the hub with 1-year cache headers,
+	# so a single upstream handles everything. Retries cover hub restarts on deploy.
+	reverse_proxy hub:8000 {
+		lb_try_duration 10s
+	}
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+# Private tool in its own container, protected by the hub's owner session.
+# Requires SESSION_COOKIE_DOMAIN=.example.com in .env so the cookie reaches the subdomain.
+#
+# heavy.{$SITE_DOMAIN} {
+# 	forward_auth hub:8000 {
+# 		uri /auth/verify
+# 	}
+# 	reverse_proxy tool-heavy:8000
+# }

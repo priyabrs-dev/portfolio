@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "components/project_card.html" import project_card %}
+
+{% block content %}
+{# Hero #}
+<section class="hero-glow">
+  <div class="container-page pt-20 pb-16 sm:pt-28 sm:pb-24">
+    <p class="tag-live">
+      <span class="relative inline-flex size-2 rounded-full bg-live"></span>
+      {{ site.status }}
+    </p>
+    <h1 class="mt-6 max-w-3xl text-4xl font-bold leading-[1.05] text-fg sm:text-6xl">
+      Hi, I'm <span class="text-gradient">{{ site.name }}</span>.
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{{ site.tagline }}</p>
+    <ul class="mt-6 flex flex-wrap gap-2">
+      {% for tag in site.identity_tags %}<li class="pill">{{ tag }}</li>{% endfor %}
+    </ul>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="{{ url_for('tools.gallery') }}" class="btn-primary">Explore my tools <span aria-hidden="true">&rarr;</span></a>
+      <a href="#contact" class="btn-ghost">Get in touch</a>
+    </div>
+  </div>
+</section>
+
+{# About #}
+<section id="about" class="section border-t border-border/60">
+  <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr]">
+    <div>
+      <p class="eyebrow">About</p>
+      <h2 class="section-title">A bit about me</h2>
+    </div>
+    <div class="max-w-2xl space-y-4 text-base leading-relaxed text-muted">
+      {% for paragraph in site.about %}<p>{{ paragraph }}</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+{# Skills #}
+<section id="skills" class="section border-t border-border/60">
+  <div class="container-page">
+    <p class="eyebrow">Skills</p>
+    <h2 class="section-title">What I work with</h2>
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {% for category, items in site.skills.items() %}
+      <div class="card p-5">
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-muted">{{ category }}</h3>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {% for item in items %}<li class="pill">{{ item }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# Featured tools & projects #}
+<section id="projects" class="section border-t border-border/60">
+  <div class="container-page">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Tools &amp; Projects</p>
+        <h2 class="section-title">Things I've built</h2>
+      </div>
+      <a href="{{ url_for('tools.gallery') }}" class="link text-sm font-medium">View all tools &rarr;</a>
+    </div>
+    {% if featured %}
+    <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {% for tool in featured %}{{ project_card(tool, show_visibility=is_owner) }}{% endfor %}
+    </div>
+    {% else %}
+    <p class="mt-10 text-muted">Projects are on the way.</p>
+    {% endif %}
+  </div>
+</section>
+
+{# Contact #}
+<section id="contact" class="section border-t border-border/60">
+  <div class="container-page">
+    <div class="card hero-glow px-6 py-12 text-center sm:px-12">
+      <p class="eyebrow">Contact</p>
+      <h2 class="section-title">Let's build something</h2>
+      <p class="mx-auto mt-4 max-w-xl text-muted">Have a question, an idea, or a tool you'd like built? My inbox is open.</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="mailto:{{ site.email }}" class="btn-primary">Say hello</a>
+        {% for social in site.socials %}
+        <a href="{{ social.url }}" class="btn-ghost" target="_blank" rel="noopener">{{ social.label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

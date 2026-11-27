@@ -218,3 +218,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Tailwind standalone binary (downloaded by `make tailwind`)
+bin/
+
+# Local AI context files (not for version control)
+docs/context/
+
+# Finance tool data and secrets (live outside the package; see docs/deploy.md)
+/data/
+/secrets/
+/backups/
+*.db
+*.db-wal
+*.db-shm
+token*.json
+client_secret*.json
+credentials*.json
+*.enc
+finance-sync.env
+backup.env
+
+# Saved bank alert emails must never be committed, wherever they are put
+*.eml

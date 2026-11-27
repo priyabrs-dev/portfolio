@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign in · {{ site.name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<section class="hero-glow">
+  <div class="container-page flex justify-center py-24">
+    <form method="post" class="card w-full max-w-sm space-y-5 p-6" novalidate>
+      {{ form.csrf_token }}
+      <div>
+        <p class="eyebrow">Owner</p>
+        <h1 class="mt-2 text-2xl font-bold">Sign in</h1>
+        <p class="mt-1 text-sm text-muted">Unlocks private tools. Public tools need no account.</p>
+      </div>
+      {% if error %}
+      <p class="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert">{{ error }}</p>
+      {% endif %}
+      <div>
+        {{ form.password.label(class="label") }}
+        {{ form.password(class="input", autocomplete="current-password", autofocus=true) }}
+      </div>
+      <button type="submit" class="btn-primary w-full">Sign in</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

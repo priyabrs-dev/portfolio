@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ title }}{% endblock %}
+
+{% block content %}
+<section class="hero-glow">
+  <div class="container-page py-28 text-center">
+    <p class="font-display text-7xl font-bold text-gradient">{{ code }}</p>
+    <h1 class="mt-4 text-2xl font-bold">{{ title }}</h1>
+    <p class="mt-2 text-muted">{{ message }}</p>
+    <div class="mt-8 flex justify-center gap-3">
+      <a href="{{ url_for('main.index') }}" class="btn-primary">Back home</a>
+      {% if code == 401 %}<a href="{{ url_for('auth.login') }}" class="btn-ghost">Sign in</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

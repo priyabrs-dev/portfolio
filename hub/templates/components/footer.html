@@ -1,0 +1,21 @@
+<footer class="border-t border-border/60">
+  <div class="container-page flex flex-col items-center justify-between gap-4 py-8 text-sm text-muted sm:flex-row">
+    <p>&copy; {{ current_year }} {{ site.name }}</p>
+    <ul class="flex items-center gap-5">
+      {% for social in site.socials %}
+      <li><a href="{{ social.url }}" class="transition hover:text-fg" target="_blank" rel="noopener">{{ social.label }}</a></li>
+      {% endfor %}
+      <li><a href="mailto:{{ site.email }}" class="transition hover:text-fg">Email</a></li>
+      <li>
+        {% if is_owner and logout_form %}
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          {{ logout_form.csrf_token }}
+          <button type="submit" class="text-muted/60 transition hover:text-fg">Sign out</button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="text-muted/40 transition hover:text-fg" rel="nofollow">Owner</a>
+        {% endif %}
+      </li>
+    </ul>
+  </div>
+</footer>

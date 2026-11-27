@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=8
+ruff>=0.6
+python-dotenv>=1.0
+# One-time Gmail consent flow, run on the owner's laptop (make auth-gmail)
+google-auth-oauthlib>=1.2,<2

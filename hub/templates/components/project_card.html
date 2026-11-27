@@ -1,0 +1,47 @@
+{% macro project_card(tool, show_visibility=false) %}
+<article class="card card-hover group flex flex-col overflow-hidden">
+  {% if tool.thumbnail %}
+  <img src="{{ asset_url(tool.thumbnail) }}" alt="" loading="lazy"
+       class="aspect-video w-full border-b border-border object-cover">
+  {% endif %}
+  <div class="flex flex-1 flex-col p-5">
+    <div class="flex flex-wrap items-center gap-2">
+      {% if tool.status == 'live' %}
+      <span class="tag-live">
+        <span class="relative flex size-2">
+          <span class="absolute inline-flex size-full animate-ping rounded-full bg-live opacity-60 motion-reduce:hidden"></span>
+          <span class="relative inline-flex size-2 rounded-full bg-live"></span>
+        </span>
+        Live
+      </span>
+      {% else %}
+      <span class="tag-muted">{{ tool.status | capitalize }}</span>
+      {% endif %}
+      {% if show_visibility and tool.visibility != 'public' %}
+      <span class="badge-warn">{{ tool.visibility | capitalize }}</span>
+      {% endif %}
+    </div>
+
+    <h3 class="mt-3 text-lg font-semibold text-fg">{{ tool.title }}</h3>
+    <p class="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{{ tool.description }}</p>
+
+    {% if tool.tags %}
+    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Tech stack">
+      {% for tag in tool.tags %}<li class="badge">{{ tag }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    <div class="mt-5">
+      {% if tool.is_external %}
+      <a href="{{ tool.href }}" class="btn-ghost" target="_blank" rel="noopener">
+        View project <span aria-hidden="true">&nearr;</span>
+      </a>
+      {% else %}
+      <a href="{{ tool.href }}" class="btn-primary">
+        Open app <span aria-hidden="true" class="transition group-hover:translate-x-0.5">&rarr;</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% endmacro %}

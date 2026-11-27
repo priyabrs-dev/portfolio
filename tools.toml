@@ -1,0 +1,41 @@
+# Tool registry: the single source of truth for everything the hub hosts.
+#
+# kind        dash      → embedded Dash app served at /tools/<slug>/ (module: hub.dash_tools.<slug>)
+#             container → runs in its own container; set `url` (e.g. https://heavy.example.com)
+#             external  → link elsewhere (GitHub repo, another site); set `url`
+# visibility  public    → listed in the gallery, usable by anyone, no login
+#             unlisted  → usable by anyone with the link, hidden from the gallery, noindex
+#             private   → owner login required for every request under the tool's prefix
+# status      live | beta | wip | archived
+# featured    true → also shown in the "Tools & Projects" section on the home page
+
+[[tool]]
+slug = "growth"
+title = "Compound Growth Explorer"
+description = "Project how savings grow with monthly contributions and compounding returns."
+kind = "dash"
+visibility = "public"
+status = "live"
+tags = ["Dash", "Plotly", "Finance"]
+featured = true
+
+[[tool]]
+slug = "portfolio-hub"
+title = "This Site"
+description = "Flask + Dash hub with Tailwind, HTMX, Gunicorn and Caddy on a $5 VPS."
+kind = "external"
+url = "https://github.com/your-handle/portfolio"
+visibility = "public"
+status = "live"
+tags = ["Flask", "Docker", "Tailwind"]
+featured = true
+
+[[tool]]
+slug = "finance"
+title = "Monthly Money Review"
+description = "Bank alerts from Gmail, categorized into a monthly spending and savings review."
+kind = "dash"
+visibility = "private"
+status = "beta"
+tags = ["Dash", "Private"]
+featured = false

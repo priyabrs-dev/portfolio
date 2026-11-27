@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set active = "tools" %}
+{% block title %}Tools · {{ site.name }}{% endblock %}
+{% block description %}Live Python and Dash tools you can use in the browser.{% endblock %}
+
+{% block content %}
+<section class="hero-glow">
+  <div class="container-page pt-16 pb-6 sm:pt-20">
+    <p class="eyebrow">Tools</p>
+    <h1 class="section-title sm:text-5xl">Apps &amp; utilities</h1>
+    <p class="mt-4 max-w-2xl text-muted">Small, focused tools that run right here. Public ones are free to use, no sign-up needed.</p>
+  </div>
+</section>
+<section class="pb-24">
+  <div class="container-page">
+    {% include "tools/_browser.html" %}
+  </div>
+</section>
+{% endblock %}

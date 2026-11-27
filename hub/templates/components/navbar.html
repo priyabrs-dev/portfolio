@@ -1,0 +1,30 @@
+{% set home = url_for('main.index') %}
+{% set links = [
+  ('About', home ~ '#about', None),
+  ('Skills', home ~ '#skills', None),
+  ('Tools', url_for('tools.gallery'), 'tools'),
+  ('Contact', home ~ '#contact', None),
+] %}
+<header class="sticky top-0 z-40 border-b border-border/60 bg-bg/75 backdrop-blur-md">
+  <nav class="container-page flex h-16 items-center justify-between" aria-label="Primary">
+    <a href="{{ home }}" class="font-display text-lg font-bold tracking-tight text-fg">
+      {{ site.short_name }}<span class="text-accent">.</span>
+    </a>
+
+    <ul class="hidden items-center gap-1 sm:flex">
+      {% for label, href, key in links %}
+      <li><a href="{{ href }}" class="{{ 'nav-link-active' if key and active == key else 'nav-link' }}"
+             {% if key and active == key %}aria-current="page"{% endif %}>{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+
+    <details class="relative sm:hidden">
+      <summary class="nav-link cursor-pointer list-none" aria-label="Open menu">Menu</summary>
+      <ul class="card absolute right-0 mt-2 w-44 p-2 shadow-xl shadow-black/40">
+        {% for label, href, key in links %}
+        <li><a href="{{ href }}" class="nav-link block">{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  </nav>
+</header>

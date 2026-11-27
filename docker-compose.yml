@@ -1,0 +1,88 @@
+# Production stack: Caddy (TLS + reverse proxy) -> hub (Gunicorn: Flask + embedded Dash).
+# Only Caddy publishes ports. Values come from .env next to this file.
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"  # HTTP/3
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # certificates: keep this volume
+      - caddy_config:/config
+    depends_on:
+      hub: { condition: service_healthy }
+    mem_limit: 96m
+    restart: unless-stopped
+    logging: *logging
+    networks: [web]
+
+  hub:
+    image: ${HUB_IMAGE:-ghcr.io/your-handle/portfolio}:${TAG:-latest}
+    env_file: .env
+    environment:
+      FLASK_CONFIG: production  # beats any value in .env
+      FINANCE_DATA_DIR: /data/finance
+    expose: ["8000"]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      # Finance SQLite (WAL needs the directory writable). Host dir: chown 10001, chmod 700.
+      # The Gmail token is deliberately NOT mounted here; only finance-sync gets it.
+      - ./data/finance:/data/finance
+    mem_limit: 450m
+    restart: unless-stopped
+    logging: *logging
+    networks: [web]
+
+  # One-shot Gmail -> SQLite job, started by a host systemd timer:
+  #   docker compose --profile jobs run --rm finance-sync
+  # Not started by `docker compose up` (profile). Same image as hub.
+  finance-sync:
+    image: ${HUB_IMAGE:-ghcr.io/your-handle/portfolio}:${TAG:-latest}
+    profiles: [jobs]
+    env_file:  # FINANCE_TOKEN_KEY lives only here, never in .env
+      - path: finance-sync.env
+        required: false  # Compose >= 2.24; the job reports auth_failed if it is missing
+    environment:
+      FINANCE_DATA_DIR: /data/finance
+      FINANCE_TOKEN_FILE: /secrets/gmail/token.enc
+    command: ["python", "-m", "hub.finance_sync", "sync"]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - ./data/finance:/data/finance
+      - ./secrets/gmail:/secrets/gmail:ro
+    healthcheck: { disable: true }
+    mem_limit: 160m
+    restart: "no"
+    logging: *logging
+    networks: [jobs]  # outbound only; cannot reach the hub or Caddy
+
+  # Optional heavy/isolated tool. Route it in deploy/Caddyfile (see the forward_auth example).
+  # tool-heavy:
+  #   image: ghcr.io/your-handle/tool-heavy:latest
+  #   environment: { WEB_CONCURRENCY: "1" }
+  #   expose: ["8000"]
+  #   read_only: true
+  #   mem_limit: 300m
+  #   restart: unless-stopped
+  #   logging: *logging
+  #   networks: [web]
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  web:
+  jobs:

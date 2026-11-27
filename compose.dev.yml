@@ -1,0 +1,14 @@
+# Local production-like run: builds the image here and serves https://localhost
+# with Caddy's internal CA. Usage:
+#   docker compose -f docker-compose.yml -f compose.dev.yml up --build
+services:
+  caddy:
+    environment:
+      SITE_DOMAIN: localhost
+  hub:
+    image: portfolio-hub:dev
+    build:
+      context: .
+      args: { GIT_SHA: dev }
+  finance-sync:
+    image: portfolio-hub:dev

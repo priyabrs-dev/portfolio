@@ -1,0 +1,203 @@
+/* Tailwind v4 source. Built by the standalone CLI (`make css` / Docker css stage). */
+@import "tailwindcss" source(none);
+@source "../../templates";
+@source "../../dash_tools";
+
+@theme {
+  --color-bg: #0b0f17;
+  --color-surface: #161f30;
+  --color-surface-hover: #1c273b;
+  --color-border: #26354a;
+  --color-accent: #6366f1;
+  --color-accent-soft: #818cf8;
+  --color-accent-2: #8b5cf6;
+  --color-live: #10b981;
+  --color-fg: #f8fafc;
+  --color-muted: #94a3b8;
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-padding-top: 5rem;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 2px;
+  }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .section { @apply py-20 sm:py-24; }
+  .eyebrow { @apply font-display text-sm font-semibold uppercase tracking-[0.18em] text-accent-soft; }
+  .section-title { @apply mt-2 text-3xl font-bold text-fg sm:text-4xl; }
+
+  .card { @apply rounded-2xl border border-border bg-surface; }
+  .card-hover { @apply transition duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:bg-surface-hover; }
+
+  .badge { @apply inline-flex items-center rounded-full border border-border bg-bg/60 px-2.5 py-0.5 text-xs font-medium text-muted; }
+  .badge-warn { @apply inline-flex items-center rounded-full bg-amber-400/10 px-2.5 py-0.5 text-xs font-medium text-amber-300 ring-1 ring-amber-400/30; }
+  .pill { @apply inline-flex items-center rounded-lg border border-border bg-bg/40 px-3 py-1.5 text-sm text-fg; }
+  .chip { @apply inline-flex items-center rounded-full border border-border px-3 py-1 text-sm text-muted transition hover:border-accent/60 hover:text-fg; }
+  .chip-active { @apply inline-flex items-center rounded-full border border-accent bg-accent/15 px-3 py-1 text-sm text-fg; }
+
+  .tag-live { @apply inline-flex items-center gap-1.5 rounded-full bg-live/10 px-2.5 py-0.5 text-xs font-medium text-live ring-1 ring-live/30; }
+  .tag-muted { @apply inline-flex items-center gap-1.5 rounded-full bg-muted/10 px-2.5 py-0.5 text-xs font-medium text-muted ring-1 ring-muted/30; }
+
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-accent/20 transition hover:bg-accent-2; }
+  .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-fg transition hover:border-accent/60 hover:bg-surface; }
+
+  .nav-link { @apply rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-surface hover:text-fg; }
+  .nav-link-active { @apply rounded-lg px-3 py-2 text-sm text-fg; }
+  .link { @apply text-accent-soft underline-offset-4 hover:underline; }
+
+  .label { @apply mb-1.5 block text-sm font-medium text-muted; }
+  .input { @apply w-full rounded-xl border border-border bg-bg px-3 py-2 text-fg placeholder:text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/40 focus:outline-none; }
+
+  /* Dash tool page layout. Combine with .card where a surface is needed. */
+  .tool-page { @apply mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16; }
+  .tool-lead { @apply mt-3 max-w-2xl text-muted; }
+  .tool-layout { @apply mt-10 grid gap-6 lg:grid-cols-[18rem_1fr]; }  /* sidebar + main */
+  .tool-controls { @apply space-y-4 p-5; }
+  .tool-results { @apply space-y-6; }
+  .stat-grid { @apply grid gap-4 sm:grid-cols-3; }
+  .chart-panel { @apply p-3 sm:p-5; }
+  .chart-title { @apply mb-2 font-display text-sm font-semibold text-fg; }
+
+  /* Dashboard pieces (finance tool). */
+  .stat-grid-4 { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-4; }
+  .stat-label { @apply text-xs font-medium uppercase tracking-wider text-muted; }
+  .stat-value { @apply mt-1 font-display text-2xl font-bold text-fg; }
+  .stat-note { @apply mt-1 text-xs text-muted; }
+  .chart-grid { @apply grid gap-6 lg:grid-cols-2; }
+  .toolbar { @apply mt-8 flex flex-wrap items-end gap-x-6 gap-y-4; }
+  .toolbar-field { @apply flex h-[2.625rem] items-center text-sm; }
+  .radio-row { @apply flex h-[2.625rem] items-center gap-5 text-sm text-fg; }
+  .notice { @apply flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm text-muted; }
+  .notice-warn { @apply border-amber-400/40 text-amber-200; }
+  .data-table { @apply w-full min-w-[40rem] text-left text-sm; }
+  .data-table th { @apply border-b border-border px-3 py-2 text-xs font-medium uppercase tracking-wider text-muted; }
+  .data-table td { @apply border-b border-border/60 px-3 py-2 align-middle text-fg; }
+  .table-scroll { @apply overflow-x-auto p-2 sm:p-4; }
+  .pager { @apply flex items-center justify-between gap-4 px-4 pb-4 text-sm text-muted; }
+
+
+  .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-white; }
+  .text-gradient { @apply bg-linear-to-r from-accent-soft via-accent-2 to-accent bg-clip-text text-transparent; }
+  .hero-glow {
+    background: radial-gradient(60rem 28rem at 50% -8%,
+      color-mix(in oklab, var(--color-accent) 22%, transparent), transparent 70%);
+  }
+}
+
+/* Dark skin for dcc.Dropdown (react-select v1 markup). Deliberately NOT in a @layer:
+   Dash ships unlayered CSS, and unlayered rules always beat layered ones. */
+.dash-select .Select-control {
+  height: 2.625rem; border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border); background-color: var(--color-bg); color: var(--color-fg);
+}
+.dash-select .Select-control:hover { box-shadow: none; border-color: var(--color-accent-soft); }
+.dash-select.is-focused > .Select-control,
+.dash-select.is-open > .Select-control {
+  border-color: var(--color-accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-accent) 40%, transparent);
+  background-color: var(--color-bg);
+}
+.dash-select .Select-value, .dash-select .Select-placeholder { line-height: 2.5rem; }
+/* Dash's own single-select rule is more specific (34px), which leaves the value sitting high. */
+.dash-select.Select--single > .Select-control .Select-value,
+.dash-select .Select--single > .Select-control .Select-value { line-height: 2.5rem; }
+.dash-select .Select-value-label, .dash-select .Select--single > .Select-control .Select-value .Select-value-label,
+.dash-select .Select-input > input { color: var(--color-fg) !important; }
+.dash-select .Select-placeholder { color: var(--color-muted); }
+.dash-select .Select-arrow { border-top-color: var(--color-muted); }
+.dash-select .is-open > .Select-control .Select-arrow { border-bottom-color: var(--color-muted); }
+.dash-select .Select-menu-outer {
+  z-index: 1000; margin-top: 4px; border: 1px solid var(--color-border); border-radius: var(--radius-xl);
+  background-color: var(--color-surface); box-shadow: 0 12px 32px rgb(0 0 0 / 0.5); overflow: hidden;
+}
+.dash-select .Select-menu { max-height: 16rem; }
+.dash-select .Select-option { background-color: var(--color-surface); color: var(--color-fg); padding: 0.55rem 0.75rem; }
+.dash-select .Select-option.is-focused { background-color: var(--color-surface-hover); color: var(--color-fg); }
+.dash-select .Select-option.is-selected { background-color: color-mix(in oklab, var(--color-accent) 25%, transparent); color: var(--color-fg); }
+.dash-select .Select-noresults { background-color: var(--color-surface); color: var(--color-muted); }
+
+/* dcc.RadioItems: Dash sets display:inline-block on each label (inline style), so the
+   gap needs !important. Unlayered for the same reason as the dropdown skin above. */
+.radio-row label { display: inline-flex !important; align-items: center; gap: 0.5rem; margin: 0 !important; cursor: pointer; }
+.radio-row input { margin: 0 !important; width: 1rem; height: 1rem; cursor: pointer; accent-color: var(--color-accent); }
+
+/* dcc.DatePickerSingle (react-dates markup), skinned to match the inputs. Unlayered for
+   the same reason as the dropdown skin above. */
+.dash-date, .dash-date .SingleDatePicker { display: block; width: 100%; }
+.dash-date .SingleDatePickerInput {
+  display: flex; align-items: center; width: 100%; height: 2.625rem; overflow: hidden;
+  border: 1px solid var(--color-border); border-radius: var(--radius-xl); background-color: var(--color-bg);
+}
+.dash-date .SingleDatePickerInput:focus-within {
+  border-color: var(--color-accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-accent) 40%, transparent);
+}
+.dash-date .DateInput { flex: 1; min-width: 0; width: auto; background: transparent; }
+.dash-date .DateInput_input, .dash-date .DateInput_input__focused {
+  padding: 0 0.75rem; border: 0; outline: 0; background: transparent; color: var(--color-fg);
+  font-size: 1rem; font-weight: 400; line-height: 1.5rem;
+}
+.dash-date .DateInput_input::placeholder { color: var(--color-muted); }
+.dash-date .SingleDatePickerInput_clearDate { position: static; transform: none; margin: 0 0.25rem 0 0; }
+.dash-date .SingleDatePickerInput_clearDate:hover { background-color: var(--color-surface-hover); }
+.dash-date .DateInput_fang { display: none; }
+.dash-date .SingleDatePicker_picker { z-index: 1000; top: 3rem !important; background: transparent; }
+.dash-date .DayPicker, .dash-date .DayPicker_transitionContainer, .dash-date .CalendarMonthGrid,
+.dash-date .CalendarMonth, .dash-date .CalendarMonth_table { background-color: var(--color-surface); }
+.dash-date .DayPicker__withBorder {
+  overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-xl);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+.dash-date .CalendarMonth_caption { color: var(--color-fg); }
+.dash-date .DayPicker_weekHeader { color: var(--color-muted); }
+.dash-date .CalendarDay__default { border-color: var(--color-border); background-color: var(--color-surface); color: var(--color-fg); }
+.dash-date .CalendarDay__default:hover { background-color: var(--color-surface-hover); }
+.dash-date .CalendarDay__outside { border: 0; }
+.dash-date .CalendarDay__selected, .dash-date .CalendarDay__selected:hover {
+  border-color: var(--color-accent); background-color: var(--color-accent); color: var(--color-fg);
+}
+.dash-date .CalendarDay__blocked_out_of_range, .dash-date .CalendarDay__blocked_out_of_range:hover {
+  background-color: var(--color-surface); color: var(--color-muted); opacity: 0.4;
+}
+.dash-date .DayPickerNavigation_button__default, .dash-date .DayPickerNavigation_button__default:hover {
+  border: 1px solid var(--color-border); background-color: var(--color-bg);
+}
+.dash-date .DayPickerNavigation_button__default:hover { border-color: var(--color-accent-soft); }
+.dash-date .DayPickerNavigation_button__default svg { fill: var(--color-fg); }
+.dash-date .DayPickerKeyboardShortcuts_show { display: none; }
+
+/* Transaction table column filters. Unlayered: must beat .data-table th and the skins above. */
+.data-table .filter-row th { padding-top: 0.25rem; text-transform: none; letter-spacing: normal; font-weight: 400; }
+.data-table .filter-input { min-width: 0; height: 2.625rem; font-size: 0.875rem; }
+.filter-range { display: flex; gap: 0.25rem; }
+.filter-range .filter-input { width: 5rem; }
+.data-table .filter-row th:nth-child(3) { min-width: 9rem; }

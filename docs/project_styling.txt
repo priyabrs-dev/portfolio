@@ -1,0 +1,25 @@
+The aesthetic of braydenfriesen.com is a bold, personality-driven dark theme featuring:
+
+Typography: Bold geometric display headings (Space Grotesk) paired with clean, readable body typography (Inter).
+
+Color Palette:
+
+Background: Pitch Dark / Midnight Slate (#0B0F17)
+
+Surface / Cards: Elevated Navy Slate (#161F30) with crisp borders (#26354A)
+
+Primary Accent: Vivid Indigo (#6366F1) & Purple (#8B5CF6)
+
+Status / Highlights: Neon Emerald (#10B981) for active apps
+
+Text: High-contrast Off-White (#F8FAFC) and Muted Grey (#94A3B8)
+
+Page Layout: Single-page smooth-scrolling portfolio showcasing:
+
+Hero: Title, concise bio, and quick identity tags (e.g., Python Developer / Data Builder).
+
+Skills: Category-based pills/badges (Python, Flask, Dash, Docker, PostgreSQL).
+
+Personal Tools & Projects: High-contrast cards with tech tags, description, and "Open App" launch buttons.
+
+Contact / Socials: Minimalist footer with GitHub, LinkedIn, and email links.
