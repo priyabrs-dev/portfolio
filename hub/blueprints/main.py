@@ -20,6 +20,11 @@ def healthz():
     return {"status": "ok"}
 
 
+@bp.get("/privacy")
+def privacy():
+    return render_template("privacy.html")
+
+
 @bp.get("/robots.txt")
 def robots():
     # Private/unlisted tools are kept out of indexes via X-Robots-Tag rather than

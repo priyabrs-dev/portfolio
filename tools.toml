@@ -24,7 +24,7 @@ slug = "portfolio-hub"
 title = "This Site"
 description = "Flask + Dash hub with Tailwind, HTMX, Gunicorn and Caddy on a $5 VPS."
 kind = "external"
-url = "https://github.com/your-handle/portfolio"
+url = "https://github.com/priyabrs-dev/portfolio"
 visibility = "public"
 status = "live"
 tags = ["Flask", "Docker", "Tailwind"]
@@ -39,3 +39,13 @@ visibility = "private"
 status = "beta"
 tags = ["Dash", "Private"]
 featured = false
+
+[[tool]]
+slug = "finance-demo"
+title = "Monthly Money Review (demo)"
+description = "The private spending dashboard, running on made-up data so anyone can try it."
+kind = "dash"
+visibility = "public"
+status = "live"
+tags = ["Dash", "Plotly", "Finance"]
+featured = true

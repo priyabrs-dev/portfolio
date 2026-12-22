@@ -16,9 +16,13 @@ def _chart(title: str, graph_id: str, height: str = "20rem", title_id: str | Non
     return html.Div([heading, graph], className="card chart-panel")
 
 
-def build_layout(tool: Tool) -> html.Div:
+def build_layout(tool: Tool, *, demo: bool = False) -> html.Div:
+    """demo=True: the public read-only copy. Editing controls stay in the tree (callback
+    outputs must exist) but are hidden, and their callbacks are never registered."""
+    hidden = {"display": "none"} if demo else None
+
     # Header
-    eyebrow = html.P("Private tool", className="eyebrow")
+    eyebrow = html.P("Demo" if demo else "Private tool", className="eyebrow")
     title = html.H1(tool.title, className="section-title")
     lead = html.P(tool.description, className="tool-lead")
 
@@ -34,9 +38,12 @@ def build_layout(tool: Tool) -> html.Div:
         ],
     )
     review_button = html.Button(
-        "Mark month reviewed", id="fin-review-btn", n_clicks=0, className="btn-ghost"
+        "Mark month reviewed", id="fin-review-btn", n_clicks=0, className="btn-ghost",
+        style=hidden,
     )
-    review_state = html.Span(id="fin-review-state", className="toolbar-field text-muted")
+    review_state = html.Span(
+        id="fin-review-state", className="toolbar-field text-muted", style=hidden
+    )
     group_by = html.Div(
         children=[
             html.Label("Group charts by", htmlFor="fin-group", className="label"),
@@ -81,7 +88,8 @@ def build_layout(tool: Tool) -> html.Div:
     add_category = html.Div(
         [html.Div(new_cat_name, className="w-56"), html.Div(new_cat_kind, className="w-40"),
          new_cat_btn, new_cat_msg],
-        className="toolbar !mt-0 px-4 pt-4"
+        className="toolbar !mt-0 px-4 pt-4",
+        style=hidden,
     )
 
     # Manual entries: salary, card payments and anything else that sends no alert
@@ -122,6 +130,7 @@ def build_layout(tool: Tool) -> html.Div:
     manual = html.Div(
         [html.H2("Add expense or income", className="chart-title"), entry_row],
         className="card mt-6 p-4",
+        style=hidden,
     )
 
     # Ledger: paginated, category editable per row
@@ -131,6 +140,7 @@ def build_layout(tool: Tool) -> html.Div:
                            "from that payee", "value": "all"}],
         value=[],
         className="px-4 pt-4 text-sm text-muted",
+        style=hidden,
     )
 
     # Headings and filters are static so typing is never lost when rows re-render
@@ -196,7 +206,22 @@ def build_layout(tool: Tool) -> html.Div:
         dcc.Store(id="fin-meta", data=0),  # bumped when months or categories may change
     ]
 
+    disclaimer = html.Div(
+        [
+            html.Strong("For display only.", className="text-amber-100"),
+            html.Span(
+                "Every transaction, payee and amount here is made up and generated for this "
+                "demo. It is not anyone's real financial data, and editing is turned off."
+            ),
+        ],
+        role="note",
+        className="card notice notice-warn mt-6",
+    ) if demo else None
+
     return html.Div(
-        [*stores, eyebrow, title, lead, status, toolbar, summary, charts, trend, manual, ledger],
+        [
+            *stores, eyebrow, title, lead, disclaimer, status, toolbar, summary, charts, trend,
+            manual, ledger,
+        ],
         className="tool-page",
     )

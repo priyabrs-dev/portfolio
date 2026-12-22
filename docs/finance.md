@@ -146,9 +146,14 @@ sudo apt install -y age
 scp instance/finance/token.enc deploy@HOST:/tmp/token.enc
 scp finance-sync.env deploy@HOST:/opt/portfolio/finance-sync.env   # with server paths
 scp -r deploy/systemd deploy/finance-backup.sh deploy@HOST:/opt/portfolio/deploy/
+# the laptop DB holds manual entries, labels and categories; copy a consistent snapshot
+# (not the live file, which may have unflushed WAL changes). Stop `make dev` first.
+mkdir -p ~/finance-backups && sqlite3 instance/finance/finance.db ".backup '$HOME/finance-backups/to-server.db'"
+scp ~/finance-backups/to-server.db deploy@HOST:/tmp/finance.db
 
 # back on the server:
 sudo install -o 10001 -g 10001 -m 600 /tmp/token.enc secrets/gmail/token.enc && rm /tmp/token.enc
+sudo install -o 10001 -g 10001 -m 600 /tmp/finance.db data/finance/finance.db && rm /tmp/finance.db
 chmod 600 finance-sync.env
 grep -q FINANCE_TOKEN_KEY .env && echo "REMOVE FINANCE_TOKEN_KEY FROM .env"   # must print nothing
 ```

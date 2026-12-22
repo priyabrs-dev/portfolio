@@ -3,29 +3,35 @@ contact section, footer and page metadata."""
 
 SITE = {
     "name": "Priyabrata",
+    "full_name": "Priyabrata Samal",
     "short_name": "PS",
-    "role": "Python Developer",
-    "tagline": "I build data tools, dashboards and small web apps with Python.",
-    "status": "Open to interesting projects",
-    "identity_tags": ["Python Developer", "Data Builder", "Dash & Flask"],
+    "tagline": (
+        "I work on compute platforms and insurance valuation models, and spend the "
+        "rest of my time on local LLMs, video generation and a few projects of my own."
+    ),
+    "status": "Building a few projects",
+    "identity_tags": ["Compute", "Financial modelling", "AI engineering", "Local LLMs"],
     "about": [
-        "Developer with over 8 years of experience in Python and 12 years of "
-        "experience in Investment banking and insurance domain. Developed "
-        "and supported code for electronic trading and insurance modeling "
-        "applications. I write effective and scalable code and oversee its "
-        "successful end to end implementation.",
-        # "A second paragraph can cover your background, current focus, or what you are learning.",
+        "Most of my work sits where finance meets compute. I build and run the systems "
+        "that value insurance liabilities for hedging, and I care about making those "
+        "models fast, reliable and easy to trust.",
+        "Outside that, I've been going deep on AI: running LLMs on my own hardware, "
+        "experimenting with video generation, and building the plumbing that turns a "
+        "model into something genuinely useful.",
+        "This site is where those experiments land. Some tools here are public, some "
+        "are just for me, and a couple of bigger projects are on the way.",
     ],
     "skills": {
         "Languages": ["Python", "SQL", "Golang"],
+        "AI": ["Local LLMs", "AI engineering", "Video generation"],
+        "Finance": ["Insurance modelling", "Valuation", "Hedging"],
         "Web & Apps": ["Flask", "Plotly Dash", "HTMX", "Tailwind CSS"],
         "Data": ["Pandas", "PostgreSQL", "Plotly", "AWS Redshift", "SQLite"],
-        "Ops": ["Docker", "Caddy", "Linux", "GitHub Actions"],
-        "Cloud": ["AWS"],
+        "Ops & Cloud": ["Docker", "Caddy", "Linux", "GitHub Actions", "AWS"],
     },
     "email": "samal7244@gmail.com",
     "socials": [
-        {"label": "GitHub", "url": "https://github.com/priyabrs"},
+        {"label": "GitHub", "url": "https://github.com/priyabrs-dev"},
         {"label": "LinkedIn", "url": "https://www.linkedin.com/in/your-handle"},
     ],
 }

@@ -214,8 +214,12 @@ def account_label(instrument: str, last4: str | None) -> str:
     return f"{kind} ··{last4 or '----'}"
 
 
-def ledger_rows(rows, categories, empty: str = "No transactions this month.") -> list[html.Tr]:
-    """Table body only: the headings and filters are static (see layout.py)."""
+def ledger_rows(
+    rows, categories, empty: str = "No transactions this month.", *, editable: bool = True
+) -> list[html.Tr]:
+    """Table body only: the headings and filters are static (see layout.py).
+
+    editable=False (the public demo) renders category and label as plain text."""
     if not rows:
         return [html.Tr(html.Td(empty, colSpan=6, className="!text-muted"))]
     options = [{"label": c["name"], "value": c["id"]} for c in categories]
@@ -228,7 +232,7 @@ def ledger_rows(rows, categories, empty: str = "No transactions this month.") ->
             if r["currency"] == "INR"
             else f"{sign}{r['currency']} {r['amount_minor'] / 100:,.2f}"
         )
-        if r["template"] == "manual":
+        if r["template"] == "manual" and editable:
             account = [
                 "Manual ",
                 html.Button(
@@ -264,8 +268,8 @@ def ledger_rows(rows, categories, empty: str = "No transactions this month.") ->
                         amount,
                         className="whitespace-nowrap text-live" if credit else "whitespace-nowrap",
                     ),
-                    html.Td(dropdown),
-                    html.Td(label_input),
+                    html.Td(dropdown if editable else r["cat"]),
+                    html.Td(label_input if editable else (r["label"] or "")),
                 ]
             )
         )

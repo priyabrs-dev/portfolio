@@ -6,6 +6,7 @@
       <li><a href="{{ social.url }}" class="transition hover:text-fg" target="_blank" rel="noopener">{{ social.label }}</a></li>
       {% endfor %}
       <li><a href="mailto:{{ site.email }}" class="transition hover:text-fg">Email</a></li>
+      <li><a href="{{ url_for('main.privacy') }}" class="transition hover:text-fg">Privacy</a></li>
       <li>
         {% if is_owner and logout_form %}
         <form method="post" action="{{ url_for('auth.logout') }}">

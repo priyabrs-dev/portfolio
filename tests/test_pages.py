@@ -52,3 +52,12 @@ def test_404_uses_branded_page(client):
 def test_robots_does_not_leak_private_paths(client):
     body = client.get("/robots.txt").get_data(as_text=True)
     assert "secret-growth" not in body
+
+
+def test_privacy_page_is_public_and_linked(client):
+    resp = client.get("/privacy")
+    html = resp.get_data(as_text=True)
+    assert resp.status_code == 200
+    assert "gmail.readonly" in html
+    assert "Limited Use" in html
+    assert 'href="/privacy"' in client.get("/").get_data(as_text=True)
