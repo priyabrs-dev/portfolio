@@ -49,7 +49,7 @@ make auth-gmail CLIENT_SECRETS=~/Downloads/client_secret_XXXX.json
 ```
 
 The browser opens. Choose your account, then **Advanced → Go to … (unsafe)**, and allow
-read-only access. The encrypted token is written to `instance/finance/token.enc`. After
+read-only access. The encrypted token is written to `secrets/gmail/token.enc`, the same path as on the server. After
 that you can delete the client-secret JSON.
 
 First sync and a check of the results:
@@ -143,7 +143,7 @@ sudo chown deploy: backups/finance && chmod 700 backups/finance
 sudo apt install -y age
 
 # from the laptop:
-scp instance/finance/token.enc deploy@HOST:/tmp/token.enc
+scp secrets/gmail/token.enc deploy@HOST:/tmp/token.enc
 scp finance-sync.env deploy@HOST:/opt/portfolio/finance-sync.env   # with server paths
 scp -r deploy/systemd deploy/finance-backup.sh deploy@HOST:/opt/portfolio/deploy/
 # the laptop DB holds manual entries, labels and categories; copy a consistent snapshot

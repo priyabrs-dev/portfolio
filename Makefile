@@ -55,7 +55,7 @@ hash-password: ## Print an ADMIN_PASSWORD_HASH line for .env
 # ---------- Finance tool (see docs/finance.md) ----------
 # Local runs read FINANCE_TOKEN_KEY from finance-sync.env if present (never from .env).
 FINANCE_ENV := $(if $(wildcard finance-sync.env),set -a && . ./finance-sync.env && set +a &&,)
-FINANCE_LOCAL := FINANCE_DATA_DIR= FINANCE_TOKEN_FILE=
+FINANCE_LOCAL := FINANCE_DATA_DIR= FINANCE_TOKEN_FILE=secrets/gmail/token.enc
 
 finance-key: ## Print a new FINANCE_TOKEN_KEY (put it in finance-sync.env)
 	@$(PY) -m hub.finance_sync keygen
