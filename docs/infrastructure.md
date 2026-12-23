@@ -83,7 +83,7 @@ repo; find it in the DigitalOcean dashboard.
 - [x] Image republished under `priyabrs-dev` and package made public
 - [x] `docker compose up -d` run, certificate obtained, `/healthz` returns ok (hub healthy, only Caddy publishes ports)
 - [x] Logged in as owner; `/tools/finance/` shows data
-- [ ] Finance sync and backup timers installed (`systemctl enable --now`)
+- [ ] Finance sync and backup timers, and the Sync now path unit, installed (`systemctl enable --now`)
 - [ ] Age backup key created on the laptop, public key added to `backup.env`, restore drill run
 - [ ] Repo secrets and variable: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_ENABLED=true`
 - [ ] Google Cloud: home page and privacy URLs on the domain; publish the OAuth app before the Testing-mode token expires (around 2026-12-03)

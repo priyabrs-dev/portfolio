@@ -97,7 +97,9 @@ def test_demo_registers_no_write_callbacks():
     register_callbacks(app, demo=True)
     keys = " ".join(app.callback_map)
     assert "fin-ledger" in keys
-    for write_output in ("fin-newcat-msg", "fin-add-msg", "fin-review-state", "fin-version"):
+    for write_output in (
+        "fin-newcat-msg", "fin-add-msg", "fin-review-state", "fin-version", "fin-sync-state",
+    ):
         assert write_output not in keys
 
 

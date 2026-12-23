@@ -20,7 +20,7 @@ _CARD = r"(?:your\s+)?HDFC\s+Bank\s+(?:(?:Credit|Debit|RuPay\s+Credit)\s+)?Card\
 _IS = r"(?:has\s+been|is|was)\s+(?:successfully\s+)?"
 
 # UPI alerts (2026 wording). HDFC pre-masks the VPA and puts the payee name in brackets.
-# All values below are made up.
+# HDFC's mask length varies (seen up to ~31 asterisks). All values below are made up.
 #   Rs.12.00 is debited from your account ending 1234 towards VPA *****ab12@bank (NAME) on 01-01-26.
 # Sent from the RuPay credit card:
 #   Rs.100.00 has been debited from your RuPay Credit Card (ending 5678) Paid to ***cdef@bank
@@ -28,7 +28,7 @@ _IS = r"(?:has\s+been|is|was)\s+(?:successfully\s+)?"
 # Incoming UPI:
 #   Rs.200.00 has been successfully credited to your HDFC Bank account ending in 1234.
 #   Transaction Details: a. Date: 01-01-26 b. Sender: NAME (VPA: ***3456@bank)
-_VPA_NAME = r"(?:(?P<vpa>\*{0,20}[\w.\-]{1,40}@[a-z0-9]{2,20})\s*)?(?:\((?P<name>[^)]{1,60})\))?"
+_VPA_NAME = r"(?:(?P<vpa>\*{0,40}[\w.\-]{1,40}@[a-z0-9]{2,20})\s*)?(?:\((?P<name>[^)]{1,60})\))?"
 
 TEMPLATES = (
     template(
@@ -156,7 +156,7 @@ def tidy_counterparty(party: str) -> str:
 
 class HdfcParser:
     bank = "HDFC"
-    version = 3
+    version = 4
     noise = NOISE
     senders = ("alerts@hdfcbank.bank.in", "alerts@hdfcbank.net")
     domains = ("hdfcbank.bank.in", "hdfcbank.net", "hdfcbank.com")

@@ -155,6 +155,13 @@ def test_upi_card_debit_has_card_instrument_and_masked_vpa_payee():
     assert t.counterparty == "merchant@hdfcbank"
 
 
+def test_upi_card_debit_accepts_long_vpa_mask():
+    text = fx.UPI_CARD.replace("Paid to merchant@hdfcbank", "Paid to " + "*" * 31 + "shop@indus")
+    out = run(text)
+    assert out.status == "parsed", out.reason
+    assert (out.txn.template, out.txn.amount_minor) == ("hdfc.upi_card_debit", 32100)
+
+
 def test_known_non_transactions_are_skipped_not_flagged():
     for text in (fx.DECLINED, fx.BIOMETRIC):
         out = run(text)

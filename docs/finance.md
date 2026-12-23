@@ -168,11 +168,14 @@ safe. Put its **public** key on the server:
 echo 'AGE_RECIPIENT=age1...' | sudo tee /opt/portfolio/backup.env && sudo chmod 600 /opt/portfolio/backup.env
 ```
 
-Install the timers and run each once:
+Install the timers and the **Sync now** trigger, then run each once. The dashboard's
+**Sync now** button only drops a `sync-requested` file in `data/finance/`;
+`finance-sync.path` sees it and starts `finance-sync.service`. The web app never gets the
+Gmail token.
 
 ```bash
 sudo cp deploy/systemd/finance-* /etc/systemd/system/ && sudo systemctl daemon-reload
-sudo systemctl enable --now finance-sync.timer finance-backup.timer
+sudo systemctl enable --now finance-sync.timer finance-backup.timer finance-sync.path
 sudo systemctl start finance-sync.service && journalctl -u finance-sync -n 20
 sudo systemctl start finance-backup.service && ls -l backups/finance
 docker compose up -d hub      # picks up the new data volume

@@ -1,0 +1,11 @@
+# Runs finance-sync.service when the dashboard's "Sync now" button drops its marker file.
+# Install with the other units, then: sudo systemctl enable --now finance-sync.path
+[Unit]
+Description=Finance tool: run the sync when the dashboard asks for one
+
+[Path]
+PathExists=/opt/portfolio/data/finance/sync-requested
+Unit=finance-sync.service
+
+[Install]
+WantedBy=multi-user.target

@@ -28,6 +28,13 @@ def build_layout(tool: Tool, *, demo: bool = False) -> html.Div:
 
     # Sync health: last run, stale/auth warnings, unparsed alerts (filled by callback)
     status = html.Div(id="fin-status", className="mt-6 space-y-3")
+    # Sync now: asks the host to run the sync job (the web app never touches Gmail)
+    sync_button = html.Button(
+        "Sync now", id="fin-sync-btn", n_clicks=0, className="btn-ghost", style=hidden
+    )
+    sync_state = html.Span(id="fin-sync-state", className="toolbar-field text-muted")
+    sync_poll = dcc.Interval(id="fin-sync-poll", interval=5000, disabled=True)
+    sync_bar = html.Div([sync_button, sync_state, sync_poll], className="toolbar !mt-3")
 
     # Toolbar: month picker + review toggle
     month_picker = html.Div(
@@ -204,6 +211,7 @@ def build_layout(tool: Tool, *, demo: bool = False) -> html.Div:
         dcc.Store(id="fin-page", data=0),
         dcc.Store(id="fin-version", data=0),
         dcc.Store(id="fin-meta", data=0),  # bumped when months or categories may change
+        dcc.Store(id="fin-sync-at"),  # UTC time of a pending "Sync now" request
     ]
 
     disclaimer = html.Div(
@@ -220,7 +228,8 @@ def build_layout(tool: Tool, *, demo: bool = False) -> html.Div:
 
     return html.Div(
         [
-            *stores, eyebrow, title, lead, disclaimer, status, toolbar, summary, charts, trend,
+            *stores, eyebrow, title, lead, disclaimer, status, sync_bar, toolbar, summary,
+            charts, trend,
             manual, ledger,
         ],
         className="tool-page",

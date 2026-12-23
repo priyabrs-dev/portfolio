@@ -16,7 +16,7 @@ import dash
 from dash import ALL, Input, Output, State, ctx, html, no_update
 from flask import current_app
 
-from ...services.finance import db, demo_data, queries
+from ...services.finance import db, demo_data, queries, sync_request
 from ...services.finance.money import IST
 from . import views
 
@@ -349,3 +349,37 @@ def register_callbacks(app: dash.Dash, *, demo: bool = False) -> None:
         if reviewed:
             return f"Reviewed {reviewed[:10]}", "Mark as not reviewed"
         return "Not reviewed yet", "Mark month reviewed"
+
+    @app.callback(
+        Output("fin-sync-state", "children"),
+        Output("fin-sync-btn", "disabled"),
+        Output("fin-sync-poll", "disabled"),
+        Output("fin-sync-at", "data"),
+        Output("fin-version", "data", allow_duplicate=True),
+        Output("fin-meta", "data", allow_duplicate=True),
+        Input("fin-sync-btn", "n_clicks"),
+        Input("fin-sync-poll", "n_intervals"),
+        State("fin-sync-at", "data"),
+        State("fin-version", "data"),
+        State("fin-meta", "data"),
+        prevent_initial_call=True,
+    )
+    def sync_now(_clicks, _ticks, requested_at, version, meta):
+        """Drop the request marker, then poll until a run that started after it ends.
+        The host's systemd path unit does the actual sync (see sync_request)."""
+        if ctx.triggered_id == "fin-sync-btn":
+            sync_request.request(current_app.config["FINANCE_DATA_DIR"])
+            return "Sync requested…", True, False, sync_request.now_stamp(), no_update, no_update
+        if not requested_at:
+            return "", False, True, None, no_update, no_update
+        with open_db() as conn:
+            run = queries.last_run(conn) if conn is not None else None
+        state = sync_request.outcome(run, requested_at)
+        if state == "done":
+            # Bumping both re-renders the status panel (new last run) and the data.
+            return "", False, True, None, (version or 0) + 1, (meta or 0) + 1
+        if state == "stuck":
+            msg = "No sync started. Is finance-sync.path enabled on the server?"
+            return msg, False, True, None, no_update, no_update
+        label = "Syncing with Gmail…" if state == "running" else "Sync requested…"
+        return label, True, False, requested_at, no_update, no_update
