@@ -55,6 +55,7 @@ Use the Makefile; it pins tool versions and paths.
   - In Docker, Compose injects `.env`, and the image forces `FLASK_CONFIG=production`.
   - `create_app()` refuses to start with the dev `SECRET_KEY` outside debug/testing.
   - `.env` and `docs/context/` are gitignored; keep them out of commits.
+  - **Private files stay in the repo folder, gitignored:** keys and tokens in `secrets/`, backups in `backups/`, private notes in `docs/context/`. Don't put them in `~` or `~/Downloads`. When adding one, add a row to "Private files on the laptop" in `docs/infrastructure.md` and check it with `git check-ignore`.
 
 ## Finance Tool (private, `/tools/finance/`)
 Runbook: `docs/finance.md`.
@@ -82,3 +83,5 @@ Runbook: `docs/finance.md`.
 
 ## Deployment
 Push to `main` → CI (ruff + pytest) → image pushed to GHCR (`:sha`, `:latest`, linux/amd64) → optional SSH `docker compose pull/up` in `/opt/portfolio`, gated by repo var `DEPLOY_ENABLED=true`. Full guide: `docs/deploy.md`.
+
+**Decision log:** `docs/context/decisions.md` (private, gitignored) records why the infrastructure is the way it is. Read it before proposing infrastructure, security or deployment changes. When the user makes such a decision, add an entry in the same change, in the format at the top of that file.

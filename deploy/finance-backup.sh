@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Consistent SQLite copy -> age-encrypted to a public key -> 14-day retention.
 # The VPS holds only the public key, and pushes nowhere: pull backups from your laptop:
-#   rsync -av deploy@HOST:/opt/portfolio/backups/finance/ ~/finance-backups/
+#   rsync -av deploy@HOST:/opt/portfolio/backups/finance/ backups/finance/   (from the repo root)
 set -euo pipefail
 cd /opt/portfolio
 

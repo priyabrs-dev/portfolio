@@ -139,9 +139,14 @@ In the GitHub repo settings (as the owner account):
   `~/.ssh/portfolio_deploy`), and `DEPLOY_KNOWN_HOSTS` (the `ssh-keyscan` output).
 - Variable: `DEPLOY_ENABLED=true`.
 
-Each push to `main` then runs tests, builds and pushes `:<sha>` and `:latest`, and finally runs
-`docker compose pull hub && docker compose up -d` on the server. After saving the secret,
-delete the private key from the laptop if you do not need it there.
+Each push to `main` then runs tests, builds and pushes `:<sha>` and `:latest`, and finally, on
+the server, pulls that image, writes `TAG=<sha>` to `/opt/portfolio/.env` and restarts the stack.
+The saved `TAG` keeps the hub and the finance sync job on the same version. It also means a
+manual `docker compose pull` stays on that version; delete the `TAG` line to follow `latest`.
+Changes to `docker-compose.yml`, the Caddyfile or the systemd units are not deployed this way;
+copy those with `scp`.
+
+After saving the secret, delete the private key from the laptop if you do not need it there.
 
 ## 6. Optional: Cloudflare proxy
 
@@ -160,4 +165,4 @@ someone can bypass Cloudflare and spoof the `CF-Connecting-IP` header.
   nightly backups; see [finance.md](finance.md).
 - Finance tool: one-time Google setup, token copy, timers and the restore drill are in
   [finance.md](finance.md).
-- Roll back: `TAG=<previous sha> docker compose up -d hub`.
+- Roll back: set `TAG=<previous full sha>` in the server's `.env`, then `docker compose up -d hub`.

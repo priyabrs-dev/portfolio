@@ -37,7 +37,7 @@ day-to-day operations.
      the sync would break every week. An unverified app in production works for personal
      use (up to 100 users); you click through a warning once.
 3. **Credentials → Create credentials → OAuth client ID → Desktop app.** Download the JSON
-   to somewhere *outside* the repo, for example `~/Downloads/client_secret_….json`.
+   and move it to `secrets/gmail/client_secret.json` (gitignored).
 
 ## 2. On your laptop
 
@@ -45,7 +45,7 @@ day-to-day operations.
 make install
 cp finance-sync.env.example finance-sync.env && chmod 600 finance-sync.env
 make finance-key            # paste the FINANCE_TOKEN_KEY=... line into finance-sync.env
-make auth-gmail CLIENT_SECRETS=~/Downloads/client_secret_XXXX.json
+make auth-gmail CLIENT_SECRETS=secrets/gmail/client_secret.json
 ```
 
 The browser opens. Choose your account, then **Advanced → Go to … (unsafe)**, and allow
@@ -148,8 +148,8 @@ scp finance-sync.env deploy@HOST:/opt/portfolio/finance-sync.env   # with server
 scp -r deploy/systemd deploy/finance-backup.sh deploy@HOST:/opt/portfolio/deploy/
 # the laptop DB holds manual entries, labels and categories; copy a consistent snapshot
 # (not the live file, which may have unflushed WAL changes). Stop `make dev` first.
-mkdir -p ~/finance-backups && sqlite3 instance/finance/finance.db ".backup '$HOME/finance-backups/to-server.db'"
-scp ~/finance-backups/to-server.db deploy@HOST:/tmp/finance.db
+mkdir -p backups/finance && sqlite3 instance/finance/finance.db ".backup 'backups/finance/to-server.db'"
+scp backups/finance/to-server.db deploy@HOST:/tmp/finance.db
 
 # back on the server:
 sudo install -o 10001 -g 10001 -m 600 /tmp/token.enc secrets/gmail/token.enc && rm /tmp/token.enc
@@ -161,8 +161,10 @@ grep -q FINANCE_TOKEN_KEY .env && echo "REMOVE FINANCE_TOKEN_KEY FROM .env"   # 
 In the server's `finance-sync.env`, set `FINANCE_TOKEN_KEY` (the same key as on the
 laptop). `FINANCE_DATA_DIR` and `FINANCE_TOKEN_FILE` are already set by Compose.
 
-Backups: on your laptop, run `age-keygen -o ~/.config/age/finance.key` and keep that file
-safe. Put its **public** key on the server:
+Backups: on your laptop, from the repo root, run
+`mkdir -p secrets/age && age-keygen -pq=false -o secrets/age/finance.key` (gitignored;
+`-pq=false` because the `age` in Ubuntu 24.04 is too old for the new `age1pq1…` keys). Also save its
+contents in your password manager. Never copy it to the server. Put its **public** key on the server:
 
 ```bash
 echo 'AGE_RECIPIENT=age1...' | sudo tee /opt/portfolio/backup.env && sudo chmod 600 /opt/portfolio/backup.env
@@ -190,9 +192,9 @@ Checks:
 ## 4. Operations
 
 - **Pull backups** from the laptop now and then:
-  `rsync -av deploy@HOST:/opt/portfolio/backups/finance/ ~/finance-backups/`
+  `rsync -av deploy@HOST:/opt/portfolio/backups/finance/ backups/finance/`
 - **Restore drill** (do one now):
-  `age -d -i ~/.config/age/finance.key finance-….db.age > /tmp/f.db && sqlite3 /tmp/f.db "select count(*) from transactions"`.
+  `age -d -i secrets/age/finance.key backups/finance/finance-….db.age > /tmp/f.db && sqlite3 /tmp/f.db "select count(*) from transactions"`.
   To restore on the server:
   1. `docker compose stop hub`.
   2. Replace `data/finance/finance.db` and delete the `-wal`/`-shm` files.

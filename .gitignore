@@ -236,6 +236,7 @@ token*.json
 client_secret*.json
 credentials*.json
 *.enc
+*.key
 finance-sync.env
 backup.env
 

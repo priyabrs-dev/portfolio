@@ -41,14 +41,7 @@ server is built the way it is. Update it when a decision changes.
 
 ## Architecture decisions
 
-- **Build on GitHub, run on the VPS.** CI runs tests, builds one image and pushes it to GHCR. The VPS only pulls and restarts. The 1 GB server never builds images.
-- **Deploy is gated.** The `deploy` job runs only when repo variable `DEPLOY_ENABLED=true`. It is off until the server is ready.
-- **Single-architecture build.** Images are `linux/amd64` only. An ARM server would need `platforms` changed in `.github/workflows/deploy.yml`.
-- **SQLite, not a managed database.** One user, one writer. The finance database lives in `/opt/portfolio/data/finance`. Protection is encrypted daily backups (`age`), pulled to the laptop by `rsync`.
-- **Pull, not push, for backups.** The server encrypts with the laptop's *public* key and never pushes anywhere. Only the laptop's private key can decrypt.
-- **Gmail token isolated.** Only the one-shot `finance-sync` job gets the token and its key. The web container gets neither.
-- **Memory.** 2 Gunicorn workers × 4 threads. Do not raise workers above 2 on this droplet.
-- **Swap.** Plan to add a 1 GB swap file during setup, as protection against out-of-memory crashes during image pulls and sync runs. Free, unlike a bigger droplet.
+Kept in a private decision log, `docs/context/decisions.md` (gitignored).
 
 ## Keys and secrets
 
@@ -56,12 +49,44 @@ server is built the way it is. Update it when a decision changes.
 |---|---|---|
 | Laptop SSH key (`~/.ssh/id_ed25519`) | Laptop only | Added to DigitalOcean and GitHub (`priyabrs`). Never copy the private half. |
 | Other computers | Each gets its own key | Added to a GitHub account; one key per machine |
-| Age private key (`~/.config/age/finance.key`) | Laptop and a password manager | Without it backups cannot be read |
+| Age private key (`secrets/age/finance.key`) | Laptop and a password manager | Without it backups cannot be read |
 | Age public key | Server, `/opt/portfolio/backup.env` | Safe on the server |
 | GHCR read token (PAT, `read:packages`) | Server, used once in `docker login` | Create on `priyabrs-dev` |
 | Deploy key (future) | Server `authorized_keys`; private half in repo secret `DEPLOY_SSH_KEY` | Separate key used only by GitHub Actions |
 | `SECRET_KEY`, `ADMIN_PASSWORD_HASH` | Server `.env` | Must be set before the app starts outside debug |
 | Gmail token (`token.enc`), `FINANCE_TOKEN_KEY` | Server `secrets/gmail/` and `finance-sync.env` | Copy from the laptop; never commit |
+
+## Private files on the laptop
+
+Everything private lives inside the repo folder and is gitignored, so **`git clone` does not bring it
+back**. Any new private file goes in one of these places and gets a row here.
+
+| Path | What it is | If lost |
+|---|---|---|
+| `.env` | Local dev settings | Recreate from `.env.example` |
+| `finance-sync.env` | `FINANCE_TOKEN_KEY` and local sync settings | Copy the key from the server |
+| `secrets/age/finance.key` | Private key that opens the backups | **Cannot be recreated**; also in the password manager |
+| `secrets/gmail/client_secret.json` | Google OAuth client | Create a new client secret in Google Cloud |
+| `secrets/gmail/token.enc` | Encrypted Gmail token | Copy from the server, or `make auth-gmail` |
+| `backups/finance/` | Database backups pulled from the server | `rsync` again |
+| `instance/` | Local databases and sample emails | The server has the main database; samples are lost |
+| `docs/context/` | Private notes, the decision log and the architecture PDF | Notes and decisions are lost |
+
+The laptop SSH key stays in `~/.ssh`; a new laptop gets its own key.
+
+**Before changing laptops**, and after adding a private file, make one locked bundle from the repo root.
+It asks for a passphrase; keep that in the password manager and the bundle off this laptop (USB or cloud):
+
+```bash
+tar -czf - .env finance-sync.env secrets backups instance docs/context | age -p > ~/portfolio-private.tar.gz.age
+```
+
+**On the new laptop:**
+
+1. Clone the repo, `brew install age`, and copy the bundle over.
+2. From the repo root: `age -d ~/portfolio-private.tar.gz.age | tar -xzf -`
+3. `make install && make tailwind && make css`
+4. Create an SSH key and add it to GitHub and the server.
 
 ## Setup progress
 
@@ -83,12 +108,14 @@ repo; find it in the DigitalOcean dashboard.
 - [x] Image republished under `priyabrs-dev` and package made public
 - [x] `docker compose up -d` run, certificate obtained, `/healthz` returns ok (hub healthy, only Caddy publishes ports)
 - [x] Logged in as owner; `/tools/finance/` shows data
-- [ ] Finance sync and backup timers, and the Sync now path unit, installed (`systemctl enable --now`)
-- [ ] Age backup key created on the laptop, public key added to `backup.env`, restore drill run
+- [x] Finance sync timer and Sync now path unit installed (`systemctl enable --now`)
+- [x] Finance backup timer installed (nightly, about 02:30 UTC)
+- [x] Age backup key created on the laptop, public key added to `backup.env`, restore drill run
 - [ ] Repo secrets and variable: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_ENABLED=true`
-- [ ] Google Cloud: home page and privacy URLs on the domain; publish the OAuth app before the Testing-mode token expires (around 2026-12-03)
+- [x] Google OAuth app published, so the Gmail token no longer expires after 7 days
 - [ ] Delete the old `ghcr.io/priyabrs/portfolio` package
-- [ ] Decide the GitHub link in `hub/content.py`; replace the LinkedIn `your-handle` placeholder
+- [x] GitHub link set in `hub/content.py`
+- [ ] Replace the LinkedIn `your-handle` placeholder in `hub/content.py` (left for now on purpose)
 - [ ] Confirm whether the debit card on the savings account needs adding to `FINANCE_ACCOUNTS`
 
 ## Cost

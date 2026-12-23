@@ -67,4 +67,17 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh "$TARGET" "cd /opt/portfolio && TAG=$TAG docker compose pull hub && TAG=$TAG docker compose up -d --remove-orphans && docker image prune -f"
+          # Pin TAG in the server's .env so hub, finance-sync and any manual `up -d` all run
+          # this build. Pull first: a failed pull leaves the old pin in place.
+          ssh "$TARGET" "TAG=$TAG bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd /opt/portfolio
+          docker compose pull hub
+          if grep -q '^TAG=' .env; then
+            sed -i "s/^TAG=.*/TAG=$TAG/" .env
+          else
+            printf '\nTAG=%s\n' "$TAG" >> .env
+          fi
+          docker compose up -d --remove-orphans
+          docker image prune -af --filter until=168h  # each deploy leaves a :<sha> image behind
+          REMOTE
